@@ -3,6 +3,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.ParcelFileDescriptor
 import androidx.test.platform.app.InstrumentationRegistry
+import com.kyant.taglib.Codec
 import com.kyant.taglib.Id3v2Version
 import com.kyant.taglib.Picture
 import com.kyant.taglib.PropertyMap
@@ -25,6 +26,18 @@ class Tests {
         read_flac_multiple_pictures()
         ensure_utf8()
         bad_encoding()
+    }
+
+    @Test
+    fun codec_from_native_value_handles_known_aliases_and_unknown() {
+        Assert.assertEquals(Codec.MP3, Codec.fromNativeValue("mp3"))
+        Assert.assertEquals(Codec.AAC, Codec.fromNativeValue("AAC"))
+        Assert.assertEquals(Codec.WMA9Pro, Codec.fromNativeValue("wm9pro"))
+        Assert.assertEquals(Codec.WMA9Pro, Codec.fromNativeValue("wma9pro"))
+        Assert.assertEquals(Codec.AIFF, Codec.fromNativeValue("riff"))
+        Assert.assertEquals(Codec.AIFF, Codec.fromNativeValue("aiff"))
+        Assert.assertEquals(Codec.Unknown("Unknown"), Codec.fromNativeValue("Unknown"))
+        Assert.assertEquals(Codec.Unknown("ac3"), Codec.fromNativeValue("ac3"))
     }
 
     @Test
@@ -519,6 +532,7 @@ class Tests {
 
             val audioProperties = TagLib.getAudioProperties(fd.dup().detachFd())!!
             Assert.assertEquals(39936, audioProperties.length)
+            Assert.assertEquals(Codec.AAC, audioProperties.codec)
 
             // Read metadata
 
@@ -547,6 +561,9 @@ class Tests {
 
     private fun read_and_write_pictures_flac() {
         getFdFromAssets(context, "是什么让我遇见这样的你 - 白安.flac").use { fd ->
+            val audioProperties = TagLib.getAudioProperties(fd.dup().detachFd())!!
+            Assert.assertEquals(Codec.FLAC, audioProperties.codec)
+
             val metadata = TagLib.getMetadata(fd.dup().detachFd())!!
             Assert.assertEquals("是什么让我遇见这样的你", metadata.propertyMap["TITLE"]!!.single())
 
@@ -583,6 +600,8 @@ class Tests {
 
     private fun ensure_utf8() {
         getFdFromAssets(context, "bladeenc.mp3").use { fd ->
+            val audioProperties = TagLib.getAudioProperties(fd.dup().detachFd())!!
+            Assert.assertEquals(Codec.MP3, audioProperties.codec)
 
             // Read metadata
 
