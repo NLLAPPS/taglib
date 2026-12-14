@@ -1,13 +1,13 @@
 [versions]
-agp = "9.6.0-alpha02"
+agp = "9.6.0-alpha09"
 android-minSdk = "23"
 android-compileSdk = "37"
 android-ndkVersion = "30.0.16248370"
 lib-version = "1.0.1"
 
 kotlin = "2.4.21"
-rules = "1.8.0-alpha03"
-runner = "1.8.0-alpha03"
+rules = "1.8.0-alpha04"
+runner = "1.8.0-alpha04"
 
 [libraries]
 androidx-rules = { module = "androidx.test:rules", version.ref = "rules" }
